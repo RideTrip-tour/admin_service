@@ -15,6 +15,7 @@ from starlette.routing import Route
 from starlette_admin import BaseAdmin
 
 from app.config import settings
+from app.views.auth import AuthView
 from app.views.locations import LocationView
 from app.views.references import (
     CityView,
@@ -23,6 +24,7 @@ from app.views.references import (
     RegionView,
     StyleView,
 )
+from clients.auth import AuthClient
 from clients.locations import LocationClient
 from clients.references import ReferencesClient
 
@@ -34,14 +36,17 @@ async def lifespan(app: Starlette) -> AsyncIterator[dict[str, object]]:
     """Create and close shared gateway clients with the application."""
     location_client = LocationClient()
     references_client = ReferencesClient()
+    auth_client = AuthClient()
     try:
         yield {
             "location_client": location_client,
             "references_client": references_client,
+            "auth_client": auth_client,
         }
     finally:
         await location_client.close()
         await references_client.close()
+        await auth_client.close()
 
 
 async def reference_choices_middleware(request, call_next):
@@ -114,4 +119,5 @@ admin.add_view(LevelView)
 admin.add_view(CountryView)
 admin.add_view(RegionView)
 admin.add_view(CityView)
+admin.add_view(AuthView)
 admin.mount_to(app)

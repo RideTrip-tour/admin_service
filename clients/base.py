@@ -11,9 +11,9 @@ logger = logging.getLogger(__name__)
 
 
 class BaseGatewayClient(InternalClient):
-    def __init__(self):
+    def __init__(self, base_url: str):
         super().__init__(
-            base_url=settings.gateway_url,
+            base_url=base_url,
             service_id=settings.service_id,
             service_token=settings.service_token,
             gateway_name=settings.gateway_name,

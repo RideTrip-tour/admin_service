@@ -1,9 +1,15 @@
 from typing import Any
 
 from clients.base import BaseGatewayClient
+from app.config import settings
 
 
 class LocationClient(BaseGatewayClient):
+
+    def __init__(self):
+        super().__init__(
+            base_url=settings.locations
+        )
 
     async def get_locations(
         self, params: dict[str, Any] | None = None

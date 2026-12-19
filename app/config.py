@@ -11,7 +11,8 @@ class Settings(BaseSettings):
     local_disable_user_context_middleware: bool = True
     access_token_expire_sec: int = 60 * 15
 
-    gateway_url: str = "http://localhost:8000"
+    locations: str = "http://localhost:8000"
+    auth: str = "http://localhost:8002"
     service_id: str = "admin"
     service_token: str = ""
 

@@ -4,7 +4,7 @@ import time
 from typing import Any
 
 from clients.base import BaseGatewayClient
-
+from app.config import settings
 
 class ReferencesClient(BaseGatewayClient):
     """Proxy for locations-service reference list and admin endpoints."""
@@ -15,7 +15,9 @@ class ReferencesClient(BaseGatewayClient):
     CACHE_TTL_SECONDS = 60
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__(
+            base_url=settings.locations
+        )
         self._choices_cache: dict[str, tuple[float, list[tuple[str, str]]]] = {}
 
     async def _get_list(
