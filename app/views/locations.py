@@ -6,14 +6,13 @@ from starlette_admin import (
     BaseModelView,
     BooleanField,
     DateTimeField,
+    EnumField,
     FloatField,
     IntegerField,
-    JSONField,
-    StringField,
     TagsField,
+    StringField,
     TextAreaField,
 )
-from starlette_admin.fields import BaseField
 
 from clients.locations import LocationClient
 from starlette_admin.validators import number_range
@@ -31,9 +30,10 @@ class LocationView(BaseModelView):
     menu_label = "Локации"
     icon = "fa fa-map-marker-alt"
     pk_attr = "id"
-    display_name = "локацию"
+    display_name = "локация"
     searchable_fields = ("name", "city", "region", "country", "description")
-    sortable_fields: Sequence[str] = ("is_active",)
+    sortable_fields: Sequence[str] = ("name",)
+    inline_editable_fields = ("name", "is_active")
     fields_default_sort = [("created_at", True),]
     page_size = 20
     page_size_options = (10, 20, 50, 100)
@@ -54,7 +54,7 @@ class LocationView(BaseModelView):
             "latitude",
             label="Широта",
             required=True,
-            input_type="number",
+            # input_type="number",
             validators=[number_range(min=-90, max=90)],
         ),
         _field(
@@ -62,12 +62,30 @@ class LocationView(BaseModelView):
             "longitude",
             label="Долгота",
             required=True,
-            input_type="number",
+            # input_type="number",
             validators=[number_range(min=-180, max=180)],
         ),
-        _field(JSONField, "activity_ids", label="ID активностей", default=[]),
-        _field(TagsField, "styles", label="Стили", default=[]),
-        _field(TagsField, "levels", label="Уровни", default=[]),
+        _field(TagsField, "activity_ids", label="ID активностей", default=[]),
+        _field(
+            EnumField,
+            "styles",
+            label="Стили",
+            multiple=True,
+            choices_loader=lambda request: request.state.reference_choices.get(
+                "styles", []
+            ),
+            default=[],
+        ),
+        _field(
+            EnumField,
+            "levels",
+            label="Уровни",
+            multiple=True,
+            choices_loader=lambda request: request.state.reference_choices.get(
+                "levels", []
+            ),
+            default=[],
+        ),
         _field(BooleanField, "is_active", label="Активна", default=True),
         _field(StringField, "distance_to_city_km", label="Расстояние до города, км",
                read_only=True, exclude_from_create=True, exclude_from_edit=True),
@@ -129,8 +147,8 @@ class LocationView(BaseModelView):
     async def get_pk_value(self, request: Request, obj: dict[str, Any]) -> Any:
         return obj["id"]
 
-    async def repr(self, obj: dict[str, Any], request: Request) -> str:
-        return str(obj.get("name") or f"Локация {obj.get('id', '')}")
+    # async def repr(self, obj: dict[str, Any], request: Request) -> str:
+    #     return str(obj.get("name") or f"Локация {obj.get('id', '')}")
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_location(data)

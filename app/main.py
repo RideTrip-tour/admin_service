@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -14,17 +16,55 @@ from starlette_admin import BaseAdmin
 
 from app.config import settings
 from app.views.locations import LocationView
+from app.views.references import (
+    CityView,
+    CountryView,
+    LevelView,
+    RegionView,
+    StyleView,
+)
 from clients.locations import LocationClient
+from clients.references import ReferencesClient
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: Starlette) -> AsyncIterator[dict[str, LocationClient]]:
-    """Create and close the shared gateway client with the application."""
+async def lifespan(app: Starlette) -> AsyncIterator[dict[str, object]]:
+    """Create and close shared gateway clients with the application."""
     location_client = LocationClient()
+    references_client = ReferencesClient()
     try:
-        yield {"location_client": location_client}
+        yield {
+            "location_client": location_client,
+            "references_client": references_client,
+        }
     finally:
         await location_client.close()
+        await references_client.close()
+
+
+async def reference_choices_middleware(request, call_next):
+    """Load select options for the location admin form, using client-side TTL cache."""
+    request.state.reference_choices = {"styles": [], "levels": []}
+    if request.url.path == "/admin/locations" or request.url.path.startswith(
+        "/admin/locations/"
+    ):
+        references = request.state.references_client
+        styles, levels = await asyncio.gather(
+            references.get_style_choices(),
+            references.get_level_choices(),
+            return_exceptions=True,
+        )
+        if isinstance(styles, Exception):
+            logger.warning("Could not load style choices: %s", styles)
+        else:
+            request.state.reference_choices["styles"] = styles
+        if isinstance(levels, Exception):
+            logger.warning("Could not load level choices: %s", levels)
+        else:
+            request.state.reference_choices["levels"] = levels
+    return await call_next(request)
 
 
 async def healthcheck(_request):
@@ -41,6 +81,10 @@ middleware = [
     Middleware(
         BaseHTTPMiddleware,
         dispatch=build_request_id_middleware(),
+    ),
+    Middleware(
+        BaseHTTPMiddleware,
+        dispatch=reference_choices_middleware,
     ),
 ]
 if not settings.local_disable_user_context_middleware:
@@ -65,4 +109,9 @@ admin = BaseAdmin(
     debug=settings.debug,
 )
 admin.add_view(LocationView)
+admin.add_view(StyleView)
+admin.add_view(LevelView)
+admin.add_view(CountryView)
+admin.add_view(RegionView)
+admin.add_view(CityView)
 admin.mount_to(app)
