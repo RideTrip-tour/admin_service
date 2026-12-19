@@ -1,6 +1,6 @@
 from typing import Any
 
-from clients.base import BaseGatewayClient
+from app.clients.base import BaseGatewayClient
 from app.config import settings
 
 
@@ -13,13 +13,13 @@ class LocationClient(BaseGatewayClient):
 
     async def get_locations(
         self, params: dict[str, Any] | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> dict[str, Any]:
         response = await self._request_admin(
             method="GET",
             path="/api/admin/locations/",
             params=params,
         )
-        return response.json()["items"]
+        return response.json()
 
     async def get_filters(self) -> dict[str, Any]:
         response = await self._request_admin(

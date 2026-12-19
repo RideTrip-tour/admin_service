@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     locations: str = "http://localhost:8000"
     auth: str = "http://localhost:8002"
+    profile: str = "http://localhost:8003"
     service_id: str = "admin"
     service_token: str = ""
 

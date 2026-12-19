@@ -2,7 +2,7 @@ from typing import Any
 
 from starlette.exceptions import HTTPException
 
-from clients.base import BaseGatewayClient
+from app.clients.base import BaseGatewayClient
 from app.config import settings
 
 

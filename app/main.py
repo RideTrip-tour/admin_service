@@ -17,6 +17,7 @@ from starlette_admin import BaseAdmin
 from app.config import settings
 from app.views.auth import AuthView
 from app.views.locations import LocationView
+from app.views.profile import ProfileView
 from app.views.references import (
     CityView,
     CountryView,
@@ -24,51 +25,54 @@ from app.views.references import (
     RegionView,
     StyleView,
 )
-from clients.auth import AuthClient
-from clients.locations import LocationClient
-from clients.references import ReferencesClient
+from app.clients.auth import AuthClient
+from app.clients.locations import LocationClient
+from app.clients.profile import ProfileClient
+from app.clients.references import ReferencesClient
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: Starlette) -> AsyncIterator[dict[str, object]]:
-    """Create and close shared gateway clients with the application."""
+async def lifespan(app: Starlette):
     location_client = LocationClient()
     references_client = ReferencesClient()
     auth_client = AuthClient()
+    profile_client = ProfileClient()
     try:
         yield {
             "location_client": location_client,
             "references_client": references_client,
             "auth_client": auth_client,
+            "profile_client": profile_client,
         }
     finally:
         await location_client.close()
         await references_client.close()
         await auth_client.close()
+        await profile_client.close()
 
 
 async def reference_choices_middleware(request, call_next):
-    """Load select options for the location admin form, using client-side TTL cache."""
-    request.state.reference_choices = {"styles": [], "levels": []}
-    if request.url.path == "/admin/locations" or request.url.path.startswith(
-        "/admin/locations/"
-    ):
-        references = request.state.references_client
-        styles, levels = await asyncio.gather(
-            references.get_style_choices(),
-            references.get_level_choices(),
-            return_exceptions=True,
-        )
-        if isinstance(styles, Exception):
-            logger.warning("Could not load style choices: %s", styles)
-        else:
+    """Load current reference options for admin forms and detail views."""
+    request.state.reference_choices = {"styles": [], "levels": [], "level_ids": []}
+    references = request.state.references_client
+
+    try:
+        if request.url.path.startswith("/admin/locations"):
+            styles, levels = await asyncio.gather(
+                references.get_style_choices(),
+                references.get_level_choices(),
+                return_exceptions=True,
+            )
             request.state.reference_choices["styles"] = styles
-        if isinstance(levels, Exception):
-            logger.warning("Could not load level choices: %s", levels)
-        else:
             request.state.reference_choices["levels"] = levels
+        elif request.url.path.startswith("/admin/profiles"):
+            request.state.reference_choices["level_ids"] = (
+                await references.get_level_id_choices()
+            )
+    except Exception as exc:
+        logger.warning("Could not load reference: %s", exc)
     return await call_next(request)
 
 
@@ -104,7 +108,7 @@ app = Starlette(
     debug=settings.debug,
     routes=[Route("/health", healthcheck, methods=["GET"])],
     middleware=middleware,
-    lifespan=lifespan,
+    lifespan=lifespan
 )
 
 admin = BaseAdmin(
@@ -120,4 +124,5 @@ admin.add_view(CountryView)
 admin.add_view(RegionView)
 admin.add_view(CityView)
 admin.add_view(AuthView)
+admin.add_view(ProfileView)
 admin.mount_to(app)

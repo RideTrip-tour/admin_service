@@ -1,6 +1,6 @@
 from typing import Any
 
-from clients.base import BaseGatewayClient
+from app.clients.base import BaseGatewayClient
 
 
 class ProfileClient(BaseGatewayClient):

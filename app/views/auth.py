@@ -12,12 +12,8 @@ from starlette_admin import (
     StringField,
 )
 
-from clients.auth import AuthClient
-
-
-def _field(field_type: type, name: str, **kwargs: Any):
-    kwargs.setdefault("getter", lambda _request, obj: obj.get(name))
-    return field_type(name, **kwargs)
+from app.views.utils import make_field
+from app.clients.auth import AuthClient
 
 
 class AuthView(BaseModelView):
@@ -36,9 +32,9 @@ class AuthView(BaseModelView):
     page_size_options = (10, 20, 50, 100)
 
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "email", label="Email", required=True, maxlength=255),
-        _field(
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "email", label="Email", required=True, maxlength=255),
+        make_field(
             PasswordField,
             "password",
             label="Пароль",
@@ -50,9 +46,9 @@ class AuthView(BaseModelView):
             exclude_from_edit=True,
             exclude_from_export=True,
         ),
-        _field(BooleanField, "is_active", label="Активен", default=True),
-        _field(BooleanField, "is_superuser", label="Суперпользователь", default=False),
-        _field(BooleanField, "is_verified", label="Email подтверждён", default=False),
+        make_field(BooleanField, "is_active", label="Активен", default=True),
+        make_field(BooleanField, "is_superuser", label="Суперпользователь", default=False),
+        make_field(BooleanField, "is_verified", label="Email подтверждён", default=False),
     ]
 
     @staticmethod
@@ -72,7 +68,7 @@ class AuthView(BaseModelView):
         self,
         request: Request,
         skip: int = 0,
-        limit: int = 100,
+        limit: int = 20,
         q: str | None = None,
         sorts=None,
         filters=None,

@@ -11,15 +11,11 @@ from starlette_admin import (
     IntegerField,
     JSONField,
     StringField,
-    DecimalField
 )
 
-from clients.references import ReferencesClient
+from app.clients.references import ReferencesClient
 
-
-def _field(field_type: type, name: str, **kwargs: Any):
-    kwargs.setdefault("getter", lambda _request, obj: obj.get(name))
-    return field_type(name, **kwargs)
+from app.views.utils import make_field
 
 
 class ReferenceView(BaseModelView):
@@ -41,7 +37,7 @@ class ReferenceView(BaseModelView):
         return request.state.references_client
 
     def _list_params(
-        self, skip: int = 0, limit: int = 100, q: str | None = None
+        self, skip: int = 0, limit: int = 20, q: str | None = None
     ) -> dict[str, Any]:
         params: dict[str, Any] = {
             "limit": min(max(limit, 1), 100),
@@ -52,37 +48,32 @@ class ReferenceView(BaseModelView):
             params["name"] = q
         return params
 
-    async def _get_page(
-        self,
-        request: Request,
-        params: dict[str, Any],
-    ) -> dict[str, Any]:
-        return await getattr(self._client(request), self.list_method)(params)
-
     async def find_all(
         self,
         request: Request,
         skip: int = 0,
-        limit: int = 100,
+        limit: int = 20,
         q: str | None = None,
         sorts=None,
         filters=None,
     ) -> Sequence[dict[str, Any]]:
-        page = await self._get_page(request, self._list_params(skip, limit, q))
-        return page.get("items", [])
+        params = self._list_params(skip, limit, q)
+        page = await getattr(self._client(request), self.list_method)(params)
+        return page["items"]
 
     async def count(
         self, request: Request, q: str | None = None, filters=None
     ) -> int:
-        page = await self._get_page(request, self._list_params(limit=1, q=q))
-        return int(page.get("total", len(page.get("items", []))))
+        page = await getattr(self._client(request), self.list_method)(
+            self._list_params(limit=1, q=q)
+        )
+        return page["total"]
 
     async def find_by_pk(self, request: Request, pk: Any) -> dict[str, Any]:
-        page = await self._get_page(
-            request,
-            {"id": int(pk), "limit": 1, "offset": 0},
+        page = await getattr(self._client(request), self.list_method)(
+            {"id": int(pk), "limit": 1, "offset": 0}
         )
-        items = page.get("items", [])
+        items = page["items"]
         if not items:
             raise HTTPException(status_code=404, detail="Reference not found")
         return items[0]
@@ -90,10 +81,7 @@ class ReferenceView(BaseModelView):
     async def find_by_pks(
         self, request: Request, pks: list[Any]
     ) -> Sequence[dict[str, Any]]:
-        results = []
-        for pk in pks:
-            results.append(await self.find_by_pk(request, pk))
-        return results
+        return [await self.find_by_pk(request, pk) for pk in pks]
 
     async def get_pk_value(self, request: Request, obj: dict[str, Any]) -> Any:
         return obj["id"]
@@ -107,8 +95,8 @@ class StyleView(ReferenceView):
     display_name = "стиль"
     list_method = "get_styles"
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "name", label="Название", required=True),
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "name", label="Название", required=True),
     ]
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
@@ -133,8 +121,8 @@ class LevelView(ReferenceView):
     display_name = "уровень"
     list_method = "get_levels"
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "name", label="Название", required=True),
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "name", label="Название", required=True),
     ]
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
@@ -159,8 +147,8 @@ class CountryView(ReferenceView):
     display_name = "страну"
     list_method = "get_countries"
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "name", label="Название", required=True),
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "name", label="Название", required=True),
     ]
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
@@ -185,9 +173,9 @@ class RegionView(ReferenceView):
     display_name = "регион"
     list_method = "get_regions"
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "name", label="Название", required=True),
-        _field(
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "name", label="Название", required=True),
+        make_field(
             IntegerField,
             "country_id",
             label="ID страны",
@@ -197,7 +185,7 @@ class RegionView(ReferenceView):
             exclude_from_list=True,
             exclude_from_detail=True,
         ),
-        _field(
+        make_field(
             JSONField,
             "border",
             label="Граница (GeoJSON FeatureCollection)",
@@ -231,9 +219,9 @@ class CityView(ReferenceView):
     display_name = "город"
     list_method = "get_admin_cities"
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "name", label="Название", required=True),
-        _field(
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "name", label="Название", required=True),
+        make_field(
             IntegerField,
             "region_id",
             label="ID региона",
@@ -243,7 +231,7 @@ class CityView(ReferenceView):
             exclude_from_list=True,
             exclude_from_detail=True,
         ),
-        _field(
+        make_field(
             FloatField,
             "latitude",
             label="Широта",
@@ -251,7 +239,7 @@ class CityView(ReferenceView):
             # input_type="number",
             exclude_from_edit=True,
         ),
-        _field(
+        make_field(
             FloatField,
             "longitude",
             label="Долгота",

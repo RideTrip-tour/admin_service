@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import time
 from typing import Any
 
-from clients.base import BaseGatewayClient
+from app.clients.base import BaseGatewayClient
 from app.config import settings
 
 class ReferencesClient(BaseGatewayClient):
@@ -12,13 +11,11 @@ class ReferencesClient(BaseGatewayClient):
     REFERENCES_PATH = "/api/admin/locations/references"
     PUBLIC_REFERENCES_PATH = "/api/locations/references"
     PAGE_SIZE = 100
-    CACHE_TTL_SECONDS = 60
 
     def __init__(self) -> None:
         super().__init__(
             base_url=settings.locations
         )
-        self._choices_cache: dict[str, tuple[float, list[tuple[str, str]]]] = {}
 
     async def _get_list(
         self, path: str, params: dict[str, Any] | None = None
@@ -52,24 +49,20 @@ class ReferencesClient(BaseGatewayClient):
     async def get_countries(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
         return await self._get_list(f"{self.PUBLIC_REFERENCES_PATH}/countries", params)
 
-    async def _get_choices(self, kind: str) -> list[tuple[str, str]]:
-        cached = self._choices_cache.get(kind)
-        now = time.monotonic()
-        if cached is not None and now - cached[0] < self.CACHE_TTL_SECONDS:
-            return cached[1]
-
+    async def _get_choices(
+        self, kind: str, value_field: str = "name"
+    ) -> list[tuple[Any, str]]:
         list_method = {"styles": self.get_styles, "levels": self.get_levels}[kind]
-        choices: list[tuple[str, str]] = []
+        choices: list[tuple[Any, str]] = []
         offset = 0
         while True:
             page = await list_method({"limit": self.PAGE_SIZE, "offset": offset})
             items = page.get("items", [])
-            choices.extend((item["name"], item["name"]) for item in items)
+            choices.extend((item[value_field], item["name"]) for item in items)
             offset += len(items)
             if len(items) < self.PAGE_SIZE or offset >= page.get("total", offset):
                 break
 
-        self._choices_cache[kind] = (now, choices)
         return choices
 
     async def get_style_choices(self) -> list[tuple[str, str]]:
@@ -78,37 +71,30 @@ class ReferencesClient(BaseGatewayClient):
     async def get_level_choices(self) -> list[tuple[str, str]]:
         return await self._get_choices("levels")
 
+    async def get_level_id_choices(self) -> list[tuple[int, str]]:
+        return await self._get_choices("levels", "id")
+
     async def create_style(self, name: str) -> dict[str, Any]:
-        result = await self._post(f"{self.REFERENCES_PATH}/styles", {"name": name})
-        self._choices_cache.pop("styles", None)
-        return result
+        return await self._post(f"{self.REFERENCES_PATH}/styles", {"name": name})
 
     async def update_style(self, style_id: int, name: str) -> dict[str, Any]:
-        result = await self._patch(
+        return await self._patch(
             f"{self.REFERENCES_PATH}/styles/{style_id}", {"name": name}
         )
-        self._choices_cache.pop("styles", None)
-        return result
 
     async def delete_style(self, style_id: int) -> None:
         await self._delete(f"{self.REFERENCES_PATH}/styles/{style_id}")
-        self._choices_cache.pop("styles", None)
 
     async def create_level(self, name: str) -> dict[str, Any]:
-        result = await self._post(f"{self.REFERENCES_PATH}/levels", {"name": name})
-        self._choices_cache.pop("levels", None)
-        return result
+        return await self._post(f"{self.REFERENCES_PATH}/levels", {"name": name})
 
     async def update_level(self, level_id: int, name: str) -> dict[str, Any]:
-        result = await self._patch(
+        return await self._patch(
             f"{self.REFERENCES_PATH}/levels/{level_id}", {"name": name}
         )
-        self._choices_cache.pop("levels", None)
-        return result
 
     async def delete_level(self, level_id: int) -> None:
         await self._delete(f"{self.REFERENCES_PATH}/levels/{level_id}")
-        self._choices_cache.pop("levels", None)
 
     async def create_country(self, name: str) -> dict[str, Any]:
         return await self._post(f"{self.REFERENCES_PATH}/countries", {"name": name})

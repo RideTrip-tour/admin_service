@@ -14,13 +14,10 @@ from starlette_admin import (
     TextAreaField,
 )
 
-from clients.locations import LocationClient
+from app.clients.locations import LocationClient
 from starlette_admin.validators import number_range
 
-
-def _field(field_type: type, name: str, **kwargs: Any):
-    kwargs.setdefault("getter", lambda _request, obj: obj.get(name))
-    return field_type(name, **kwargs)
+from app.views.utils import make_field
 
 
 class LocationView(BaseModelView):
@@ -39,17 +36,14 @@ class LocationView(BaseModelView):
     page_size_options = (10, 20, 50, 100)
 
     fields = [
-        _field(IntegerField, "id", label="ID", read_only=True),
-        _field(StringField, "name", label="Название", required=True),
-        _field(StringField, "city", label="Город", read_only=True,
-               exclude_from_create=True, exclude_from_edit=True),
-        _field(IntegerField, "city_id", label="ID города", required=True, min=1),
-        _field(StringField, "region", label="Регион", read_only=True,
-               exclude_from_create=True, exclude_from_edit=True),
-        _field(StringField, "country", label="Страна", read_only=True,
-               exclude_from_create=True, exclude_from_edit=True),
-        _field(TextAreaField, "description", label="Описание"),
-        _field(
+        make_field(IntegerField, "id", label="ID", read_only=True),
+        make_field(StringField, "name", label="Название", required=True),
+        make_field(StringField, "city", label="Город", read_only=True, exclude_from_create=True, exclude_from_edit=True),
+        make_field(IntegerField, "city_id", label="ID города", required=True, min=1),
+        make_field(StringField, "region", label="Регион", read_only=True,  exclude_from_create=True, exclude_from_edit=True),
+        make_field(StringField, "country", label="Страна", read_only=True, exclude_from_create=True, exclude_from_edit=True),
+        make_field(TextAreaField, "description", label="Описание"),
+        make_field(
             FloatField,
             "latitude",
             label="Широта",
@@ -57,7 +51,7 @@ class LocationView(BaseModelView):
             # input_type="number",
             validators=[number_range(min=-90, max=90)],
         ),
-        _field(
+        make_field(
             FloatField,
             "longitude",
             label="Долгота",
@@ -65,8 +59,8 @@ class LocationView(BaseModelView):
             # input_type="number",
             validators=[number_range(min=-180, max=180)],
         ),
-        _field(TagsField, "activity_ids", label="ID активностей", default=[]),
-        _field(
+        make_field(TagsField, "activity_ids", label="ID активностей", default=[]),
+        make_field(
             EnumField,
             "styles",
             label="Стили",
@@ -76,7 +70,7 @@ class LocationView(BaseModelView):
             ),
             default=[],
         ),
-        _field(
+        make_field(
             EnumField,
             "levels",
             label="Уровни",
@@ -86,13 +80,10 @@ class LocationView(BaseModelView):
             ),
             default=[],
         ),
-        _field(BooleanField, "is_active", label="Активна", default=True),
-        _field(StringField, "distance_to_city_km", label="Расстояние до города, км",
-               read_only=True, exclude_from_create=True, exclude_from_edit=True),
-        _field(StringField, "created_at", label="Создана", read_only=True,
-               exclude_from_create=True, exclude_from_edit=True),
-        _field(StringField, "updated_at", label="Обновлена", read_only=True,
-               exclude_from_create=True, exclude_from_edit=True),
+        make_field(BooleanField, "is_active", label="Активна", default=True),
+        make_field(StringField, "distance_to_city_km", label="Расстояние до города, км", read_only=True, exclude_from_create=True, exclude_from_edit=True),
+        make_field(StringField, "created_at", label="Создана", read_only=True, exclude_from_create=True, exclude_from_edit=True),
+        make_field(StringField, "updated_at", label="Обновлена", read_only=True, exclude_from_create=True, exclude_from_edit=True),
     ]
 
     @staticmethod
@@ -103,7 +94,7 @@ class LocationView(BaseModelView):
         self,
         request: Request,
         skip: int = 0,
-        limit: int = 100,
+        limit: int = 20,
         q: str | None = None,
         sorts=None,
         filters=None,
@@ -114,24 +105,17 @@ class LocationView(BaseModelView):
         }
         if q:
             params["search"] = q
-        return await self._client(request).get_locations(params)
+        page = await self._client(request).get_locations(params)
+        return page["items"]
 
     async def count(
         self, request: Request, q: str | None = None, filters=None
     ) -> int:
-        """Count matching rows by walking the API's paginated list endpoint."""
-        client = self._client(request)
-        params: dict[str, Any] = {"limit": 100, "offset": 0}
+        params: dict[str, Any] = {"limit": 1, "offset": 0}
         if q:
             params["search"] = q
-
-        total = 0
-        while True:
-            items = await client.get_locations(params)
-            total += len(items)
-            if len(items) < 100:
-                return total
-            params["offset"] += len(items)
+        page = await self._client(request).get_locations(params)
+        return page["total"]
 
     async def find_by_pk(self, request: Request, pk: Any) -> dict[str, Any]:
         return await self._client(request).get_location(int(pk))
