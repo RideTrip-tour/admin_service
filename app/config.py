@@ -5,9 +5,8 @@ class Settings(BaseSettings):
     jwt_secret: str = "secretsecretsecretsecret"
     jwt_algorithm: str = "HS256"
     gateway_name: str = "Gate"
-    debug: bool = True
+    debug: bool = False
     # local testing
-    local_disable_user_context_middleware: bool = True
     access_token_expire_sec: int = 60 * 15
 
     gateway_url: str = "http://gateway:8000"

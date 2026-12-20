@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, ClassVar
+from typing import Any
 
 from starlette.requests import Request
 from starlette_admin import (
@@ -29,7 +29,7 @@ class AuthView(BaseModelView):
     page_size = 20
     page_size_options = (10, 20, 50, 100)
 
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "email", label="Email", required=True, maxlength=255),
         make_field(
@@ -51,7 +51,7 @@ class AuthView(BaseModelView):
         make_field(
             BooleanField, "is_verified", label="Email подтверждён", default=False
         ),
-    ]
+    )
 
     @staticmethod
     def _client(request: Request) -> AuthClient:

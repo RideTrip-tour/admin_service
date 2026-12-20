@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any, ClassVar
+from typing import Any
 
 from starlette.requests import Request
 from starlette_admin import (
@@ -28,13 +28,11 @@ class LocationView(BaseModelView):
     searchable_fields = ("name", "city", "region", "country", "description")
     sortable_fields: Sequence[str] = ("name",)
     inline_editable_fields = ("name", "is_active")
-    fields_default_sort: ClassVar[list[tuple[str, bool]]] = [
-        ("created_at", True),
-    ]
+    fields_default_sort: Sequence[tuple[str, bool]] = (("created_at", True),)
     page_size = 20
     page_size_options = (10, 20, 50, 100)
 
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
         make_field(
@@ -125,7 +123,7 @@ class LocationView(BaseModelView):
             exclude_from_create=True,
             exclude_from_edit=True,
         ),
-    ]
+    )
 
     @staticmethod
     def _client(request: Request) -> LocationClient:

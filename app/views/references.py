@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, ClassVar
+from typing import Any
 
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
@@ -87,10 +87,10 @@ class StyleView(ReferenceView):
     icon = "fa-solid fa-palette"
     display_name = "стиль"
     list_method = "get_styles"
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
-    ]
+    )
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_style(data["name"])
@@ -113,10 +113,10 @@ class LevelView(ReferenceView):
     icon = "fa-solid fa-layer-group"
     display_name = "уровень"
     list_method = "get_levels"
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
-    ]
+    )
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_level(data["name"])
@@ -139,10 +139,10 @@ class CountryView(ReferenceView):
     icon = "fa-solid fa-globe"
     display_name = "страну"
     list_method = "get_countries"
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
-    ]
+    )
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_country(data["name"])
@@ -165,7 +165,7 @@ class RegionView(ReferenceView):
     icon = "fa-solid fa-map"
     display_name = "регион"
     list_method = "get_regions"
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
         make_field(
@@ -187,7 +187,7 @@ class RegionView(ReferenceView):
             exclude_from_list=True,
             exclude_from_detail=True,
         ),
-    ]
+    )
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_region(data)
@@ -213,7 +213,7 @@ class CityView(ReferenceView):
     icon = "fa-solid fa-city"
     display_name = "город"
     list_method = "get_admin_cities"
-    fields: ClassVar[list[Any]] = [
+    fields: Sequence[Any] = (
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
         make_field(
@@ -242,7 +242,7 @@ class CityView(ReferenceView):
             # input_type="number",
             exclude_from_edit=True,
         ),
-    ]
+    )
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_city(data)

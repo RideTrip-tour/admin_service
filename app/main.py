@@ -80,12 +80,6 @@ async def healthcheck(_request):
     return JSONResponse({"status": "ok"})
 
 
-if settings.local_disable_user_context_middleware and not settings.debug:
-    raise RuntimeError(
-        "LOCAL_DISABLE_USER_CONTEXT_MIDDLEWARE requires DEBUG=true and is only "
-        "intended for local UI preview"
-    )
-
 middleware = [
     Middleware(
         BaseHTTPMiddleware,
@@ -93,16 +87,13 @@ middleware = [
     ),
     Middleware(
         BaseHTTPMiddleware,
+        dispatch=build_user_context_middleware(),
+    ),
+    Middleware(
+        BaseHTTPMiddleware,
         dispatch=reference_choices_middleware,
     ),
 ]
-if not settings.local_disable_user_context_middleware:
-    middleware.append(
-        Middleware(
-            BaseHTTPMiddleware,
-            dispatch=build_user_context_middleware(),
-        )
-    )
 
 app = Starlette(
     debug=settings.debug,
