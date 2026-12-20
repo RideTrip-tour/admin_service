@@ -66,7 +66,6 @@ class LocationView(BaseModelView):
             "latitude",
             label="Широта",
             required=True,
-            # input_type="number",
             validators=[number_range(min=-90, max=90)],
         ),
         make_field(
@@ -74,7 +73,6 @@ class LocationView(BaseModelView):
             "longitude",
             label="Долгота",
             required=True,
-            # input_type="number",
             validators=[number_range(min=-180, max=180)],
         ),
         make_field(TagsField, "activity_ids", label="ID активностей", default=[]),
