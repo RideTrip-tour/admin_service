@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, ClassVar
 
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
@@ -14,12 +14,10 @@ from starlette_admin import (
 )
 
 from app.clients.references import ReferencesClient
-
 from app.utils.make_field import make_field
 
 
 class ReferenceView(BaseModelView):
-
     pk_attr = "id"
     searchable_fields = ("name",)
     sortable_fields: Sequence[str] = ()
@@ -58,9 +56,7 @@ class ReferenceView(BaseModelView):
         page = await getattr(self._client(request), self.list_method)(params)
         return page["items"]
 
-    async def count(
-        self, request: Request, q: str | None = None, filters=None
-    ) -> int:
+    async def count(self, request: Request, q: str | None = None, filters=None) -> int:
         page = await getattr(self._client(request), self.list_method)(
             self._list_params(limit=1, q=q)
         )
@@ -91,7 +87,7 @@ class StyleView(ReferenceView):
     icon = "fa-solid fa-palette"
     display_name = "стиль"
     list_method = "get_styles"
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
     ]
@@ -117,7 +113,7 @@ class LevelView(ReferenceView):
     icon = "fa-solid fa-layer-group"
     display_name = "уровень"
     list_method = "get_levels"
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
     ]
@@ -143,7 +139,7 @@ class CountryView(ReferenceView):
     icon = "fa-solid fa-globe"
     display_name = "страну"
     list_method = "get_countries"
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
     ]
@@ -169,7 +165,7 @@ class RegionView(ReferenceView):
     icon = "fa-solid fa-map"
     display_name = "регион"
     list_method = "get_regions"
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
         make_field(
@@ -200,7 +196,9 @@ class RegionView(ReferenceView):
         self, request: Request, pk: Any, data: dict[str, Any]
     ) -> dict[str, Any]:
         # Region list responses do not contain country_id; allow safe rename only.
-        return await self._client(request).update_region(int(pk), {"name": data["name"]})
+        return await self._client(request).update_region(
+            int(pk), {"name": data["name"]}
+        )
 
     async def delete(self, request: Request, pks: list[Any]) -> int:
         for pk in pks:
@@ -215,7 +213,7 @@ class CityView(ReferenceView):
     icon = "fa-solid fa-city"
     display_name = "город"
     list_method = "get_admin_cities"
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "name", label="Название", required=True),
         make_field(
@@ -253,9 +251,7 @@ class CityView(ReferenceView):
         self, request: Request, pk: Any, data: dict[str, Any]
     ) -> dict[str, Any]:
         # Current city list contract exposes coordinates but not region_id.
-        return await self._client(request).update_city(
-            int(pk), {"name": data["name"]}
-        )
+        return await self._client(request).update_city(int(pk), {"name": data["name"]})
 
     async def delete(self, request: Request, pks: list[Any]) -> int:
         for pk in pks:

@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 
 from app.clients.base import BaseGatewayClient
-from app.config import settings
 
 
 class ReferencesClient(BaseGatewayClient):
@@ -11,9 +10,7 @@ class ReferencesClient(BaseGatewayClient):
     PUBLIC_REFERENCES_PATH = "/api/locations/references"
     PAGE_SIZE = 100
 
-    async def _get_list(
-        self, path: str, params: dict | None = None
-    ) -> dict:
+    async def _get_list(self, path: str, params: dict | None = None) -> dict:
         response = await self._request_admin(method="GET", path=path, params=params)
         return response.json()
 
@@ -119,14 +116,10 @@ class ReferencesClient(BaseGatewayClient):
     async def delete_city(self, city_id: int) -> None:
         await self._delete(f"{self.REFERENCES_PATH}/cities/{city_id}")
 
-    async def get_admin_cities(
-        self, params: dict | None = None
-    ) -> dict:
+    async def get_admin_cities(self, params: dict | None = None) -> dict:
         return await self._get_list(f"{self.REFERENCES_PATH}/cities", params)
 
-    async def get_cities_by_country(
-        self, country_name: str, city_name: str
-    ) -> dict:
+    async def get_cities_by_country(self, country_name: str, city_name: str) -> dict:
         return await self._get_list(
             f"{self.REFERENCES_PATH}/cities_by_country",
             {"country_name": country_name, "city_name": city_name},

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, ClassVar
 
 from starlette.requests import Request
 from starlette_admin import (
@@ -15,9 +15,8 @@ from starlette_admin import (
     TextAreaField,
 )
 
-from app.utils.make_field import make_field
 from app.clients.profile import ProfileClient
-
+from app.utils.make_field import make_field
 
 PROFILE_FIELDS = (
     "first_name",
@@ -35,7 +34,6 @@ PROFILE_FIELDS = (
 
 
 class ProfileView(BaseModelView):
-
     key = "profiles"
     name = "Профили"
     menu_label = "Профили"
@@ -48,7 +46,7 @@ class ProfileView(BaseModelView):
     page_size = 20
     page_size_options = (10, 20, 50, 100)
 
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID профиля", read_only=True),
         make_field(
             IntegerField,

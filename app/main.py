@@ -1,8 +1,8 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
+import httpx
 from internal_middleware import (
     build_request_id_middleware,
     build_user_context_middleware,
@@ -14,6 +14,10 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette_admin import BaseAdmin
 
+from app.clients.auth import AuthClient
+from app.clients.locations import LocationClient
+from app.clients.profile import ProfileClient
+from app.clients.references import ReferencesClient
 from app.config import settings
 from app.views.auth import AuthView
 from app.views.locations import LocationView
@@ -25,10 +29,6 @@ from app.views.references import (
     RegionView,
     StyleView,
 )
-from app.clients.auth import AuthClient
-from app.clients.locations import LocationClient
-from app.clients.profile import ProfileClient
-from app.clients.references import ReferencesClient
 
 logger = logging.getLogger(__name__)
 
@@ -68,10 +68,10 @@ async def reference_choices_middleware(request, call_next):
             request.state.reference_choices["styles"] = styles
             request.state.reference_choices["levels"] = levels
         elif request.url.path.startswith("/admin/profiles"):
-            request.state.reference_choices["level_ids"] = (
-                await references.get_level_id_choices()
-            )
-    except Exception as exc:
+            request.state.reference_choices[
+                "level_ids"
+            ] = await references.get_level_id_choices()
+    except httpx.HTTPError as exc:
         logger.warning("Could not load reference: %s", exc)
     return await call_next(request)
 
@@ -108,7 +108,7 @@ app = Starlette(
     debug=settings.debug,
     routes=[Route("/health", healthcheck, methods=["GET"])],
     middleware=middleware,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 admin = BaseAdmin(

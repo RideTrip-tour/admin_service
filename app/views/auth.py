@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, ClassVar
 
 from starlette.requests import Request
 from starlette_admin import (
@@ -12,12 +12,11 @@ from starlette_admin import (
     StringField,
 )
 
-from app.utils.make_field import make_field
 from app.clients.auth import AuthClient
+from app.utils.make_field import make_field
 
 
 class AuthView(BaseModelView):
-
     key = "users"
     name = "Аккаунты"
     menu_label = "Аккаунты"
@@ -30,7 +29,7 @@ class AuthView(BaseModelView):
     page_size = 20
     page_size_options = (10, 20, 50, 100)
 
-    fields = [
+    fields: ClassVar[list[Any]] = [
         make_field(IntegerField, "id", label="ID", read_only=True),
         make_field(StringField, "email", label="Email", required=True, maxlength=255),
         make_field(
@@ -46,8 +45,12 @@ class AuthView(BaseModelView):
             exclude_from_export=True,
         ),
         make_field(BooleanField, "is_active", label="Активен", default=True),
-        make_field(BooleanField, "is_superuser", label="Суперпользователь", default=False),
-        make_field(BooleanField, "is_verified", label="Email подтверждён", default=False),
+        make_field(
+            BooleanField, "is_superuser", label="Суперпользователь", default=False
+        ),
+        make_field(
+            BooleanField, "is_verified", label="Email подтверждён", default=False
+        ),
     ]
 
     @staticmethod

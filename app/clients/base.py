@@ -1,6 +1,6 @@
 import logging
-from typing import Any
 import uuid
+from typing import Any
 
 from internal_client import InternalClient
 from internal_middleware.context import request_id_var, user_claims

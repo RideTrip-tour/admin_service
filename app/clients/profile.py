@@ -1,8 +1,5 @@
-from typing import Any
-
 import httpx
 
-from app.config import settings
 from app.clients.base import BaseGatewayClient
 
 
@@ -45,9 +42,7 @@ class ProfileClient(BaseGatewayClient):
         )
         return response.json()
 
-    async def update_profile(
-        self, profile_id: int, profile_data: dict
-    ) -> dict:
+    async def update_profile(self, profile_id: int, profile_data: dict) -> dict:
         response = await self._request_admin(
             method="PATCH",
             path=f"{self.PROFILES_PATH}{profile_id}",
@@ -60,4 +55,3 @@ class ProfileClient(BaseGatewayClient):
             method="DELETE",
             path=f"{self.PROFILES_PATH}{profile_id}",
         )
-

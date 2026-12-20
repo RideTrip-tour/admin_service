@@ -1,23 +1,12 @@
-from typing import Any
-
 from starlette.exceptions import HTTPException
 
 from app.clients.base import BaseGatewayClient
-from app.config import settings
 
 
 class AuthClient(BaseGatewayClient):
-
-    def __init__(self):
-        super().__init__(
-            base_url=settings.auth
-        )
-
     USERS_PATH = "/api/admin/users/"
 
-    async def get_users(
-        self, params: dict | None = None
-    ) -> list[dict]:
+    async def get_users(self, params: dict | None = None) -> list[dict]:
         response = await self._request_admin(
             method="GET",
             path=self.USERS_PATH,
@@ -39,9 +28,7 @@ class AuthClient(BaseGatewayClient):
         )
         return response.json()
 
-    async def update_user(
-        self, user_id: int, user_data: dict
-    ) -> dict:
+    async def update_user(self, user_id: int, user_data: dict) -> dict:
         response = await self._request_admin(
             method="PATCH",
             path=f"{self.USERS_PATH}{user_id}",
