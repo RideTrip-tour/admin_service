@@ -7,13 +7,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     gateway_name: str = "Gate"
     debug: bool = True
-    # local trsting
+    # local testing
     local_disable_user_context_middleware: bool = True
     access_token_expire_sec: int = 60 * 15
 
-    locations: str = "http://localhost:8000"
-    auth: str = "http://localhost:8002"
-    profile: str = "http://localhost:8003"
+    gateway_url: str = "http://gateway:8000"
     service_id: str = "admin"
     service_token: str = ""
 

@@ -15,15 +15,13 @@ from starlette_admin import (
 
 from app.clients.references import ReferencesClient
 
-from app.views.utils import make_field
+from app.utils.make_field import make_field
 
 
 class ReferenceView(BaseModelView):
-    """Base proxy view for a single locations-service reference collection."""
 
     pk_attr = "id"
     searchable_fields = ("name",)
-    # Upstream reference list endpoints do not expose a sort parameter.
     sortable_fields: Sequence[str] = ()
     fields_default_sort = ()
     inline_editable_fields = ("name",)
@@ -43,7 +41,6 @@ class ReferenceView(BaseModelView):
             "limit": min(max(limit, 1), 100),
             "offset": max(skip, 0),
         }
-        # locations-service validates reference-name searches as >= 3 chars.
         if q and len(q) >= 3:
             params["name"] = q
         return params

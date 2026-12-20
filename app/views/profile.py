@@ -15,7 +15,7 @@ from starlette_admin import (
     TextAreaField,
 )
 
-from app.views.utils import make_field
+from app.utils.make_field import make_field
 from app.clients.profile import ProfileClient
 
 
@@ -35,7 +35,6 @@ PROFILE_FIELDS = (
 
 
 class ProfileView(BaseModelView):
-    """Admin proxy for profiles-service profiles, without importing its models."""
 
     key = "profiles"
     name = "Профили"
@@ -43,7 +42,6 @@ class ProfileView(BaseModelView):
     icon = "fa-regular fa-id-card"
     pk_attr = "id"
     display_name = "профиль"
-    # profiles-service exposes no collection endpoint: search numeric IDs only.
     searchable_fields = ("id", "user_id")
     sortable_fields: Sequence[str] = ()
     fields_default_sort = ()
@@ -127,7 +125,7 @@ class ProfileView(BaseModelView):
         self, request: Request, query: str | None
     ) -> dict[str, Any] | None:
         value = (query or "").strip()
-        if not value.isdecimal():
+        if not value.isnumeric():
             return None
         return await self._client(request).find_profile(int(value))
 
@@ -136,19 +134,19 @@ class ProfileView(BaseModelView):
         request: Request,
         skip: int = 0,
         limit: int = 20,
-        q: str | None = None,
+        query: str | None = None,
         sorts=None,
         filters=None,
     ) -> Sequence[dict[str, Any]]:
         if skip > 0 or limit < 1:
             return []
-        profile = await self._search_profile(request, q)
+        profile = await self._search_profile(request, query)
         return [profile] if profile else []
 
     async def count(
-        self, request: Request, q: str | None = None, filters=None
+        self, request: Request, query: str | None = None, filters=None
     ) -> int:
-        profile = await self._search_profile(request, q)
+        profile = await self._search_profile(request, query)
         return int(profile is not None)
 
     async def find_by_pk(self, request: Request, pk: Any) -> dict[str, Any]:

@@ -12,12 +12,11 @@ from starlette_admin import (
     StringField,
 )
 
-from app.views.utils import make_field
+from app.utils.make_field import make_field
 from app.clients.auth import AuthClient
 
 
 class AuthView(BaseModelView):
-    """Admin proxy for auth-service users; no auth-service models are imported."""
 
     key = "users"
     name = "Аккаунты"
@@ -56,11 +55,11 @@ class AuthView(BaseModelView):
         return request.state.auth_client
 
     @staticmethod
-    def _query_params(q: str | None = None) -> dict[str, Any]:
-        if not q:
+    def _query_params(query: str | None = None) -> dict[str, Any]:
+        if not query:
             return {}
-        query = q.strip()
-        if query.isdecimal():
+        query = query.strip()
+        if query.isnumeric():
             return {"id": int(query)}
         return {"email": query}
 
@@ -69,18 +68,18 @@ class AuthView(BaseModelView):
         request: Request,
         skip: int = 0,
         limit: int = 20,
-        q: str | None = None,
+        query: str | None = None,
         sorts=None,
         filters=None,
     ) -> Sequence[dict[str, Any]]:
-        users = await self._client(request).get_users(self._query_params(q))
+        users = await self._client(request).get_users(self._query_params(query))
         start = max(skip, 0)
         return users[start : start + min(max(limit, 1), 100)]
 
     async def count(
-        self, request: Request, q: str | None = None, filters=None
+        self, request: Request, query: str | None = None, filters=None
     ) -> int:
-        return len(await self._client(request).get_users(self._query_params(q)))
+        return len(await self._client(request).get_users(self._query_params(query)))
 
     async def find_by_pk(self, request: Request, pk: Any) -> dict[str, Any]:
         return await self._client(request).get_user(int(pk))

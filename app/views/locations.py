@@ -17,7 +17,7 @@ from starlette_admin import (
 from app.clients.locations import LocationClient
 from starlette_admin.validators import number_range
 
-from app.views.utils import make_field
+from app.utils.make_field import make_field
 
 
 class LocationView(BaseModelView):
@@ -130,9 +130,6 @@ class LocationView(BaseModelView):
 
     async def get_pk_value(self, request: Request, obj: dict[str, Any]) -> Any:
         return obj["id"]
-
-    # async def repr(self, obj: dict[str, Any], request: Request) -> str:
-    #     return str(obj.get("name") or f"Локация {obj.get('id', '')}")
 
     async def create(self, request: Request, data: dict[str, Any]) -> dict[str, Any]:
         return await self._client(request).create_location(data)
