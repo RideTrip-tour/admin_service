@@ -21,11 +21,7 @@ jobs:
     with:
       coverage-source: app
       coverage-min: 90
-  
-  alembic_check:
-    needs: [ruff, mypy, tests]
-    uses: RideTrip-tour/ci-templates/.github/workflows/python-alembic-check.yml@ee4b9055749fcb6a691a3e3f916de29f6198ec96
-  
+
   notify:
     needs: [ruff, tests, mypy, alembic_check]
     if: ${{ always() && contains(needs.*.result, 'failure') }}

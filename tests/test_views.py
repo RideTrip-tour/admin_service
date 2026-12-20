@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-from pathlib import Path
-import sys
 
 import pytest
 from starlette.exceptions import HTTPException

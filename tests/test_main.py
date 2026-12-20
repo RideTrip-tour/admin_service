@@ -78,4 +78,3 @@ async def test_reference_middleware_logs_http_errors_and_continues(caplog):
     await main.reference_choices_middleware(profile_request, call_next)
     assert profile_request.state.reference_choices["level_ids"] == []
     assert "Could not load reference" in caplog.text
-
