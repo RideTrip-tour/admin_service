@@ -12,7 +12,7 @@ from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from starlette.routing import Route
-from starlette_admin import BaseAdmin
+from starlette_admin import BaseAdmin, I18nConfig
 
 from app.clients.auth import AuthClient
 from app.clients.locations import LocationClient
@@ -107,6 +107,9 @@ admin = BaseAdmin(
     base_url="/admin",
     secret_key=settings.jwt_secret,
     debug=settings.debug,
+    i18n_config=I18nConfig(
+        default_locale="ru"
+    )
 )
 admin.add_view(LocationView)
 admin.add_view(StyleView)

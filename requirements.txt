@@ -13,6 +13,8 @@ anyio==4.16.0
     #   fastapi
     #   httpx
     #   starlette
+babel==2.19.0
+    # via starlette-admin
 certifi==2026.11.20
     # via
     #   httpcore
@@ -59,7 +61,7 @@ starlette==1.10.0
     # via
     #   fastapi
     #   starlette-admin
-starlette-admin==1.0.5
+starlette-admin[i18n]==1.0.5
     # via -r requirements.in
 typing-extensions==4.16.0
     # via

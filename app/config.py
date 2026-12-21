@@ -6,7 +6,6 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     gateway_name: str = "Gate"
     debug: bool = False
-    # local testing
     access_token_expire_sec: int = 60 * 15
 
     gateway_url: str = "http://gateway:8000"
