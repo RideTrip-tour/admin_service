@@ -20,6 +20,10 @@ anyio==4.16.0
     #   starlette
 ast-serialize==0.13.1
     # via mypy
+babel==2.19.0
+    # via
+    #   -r requirements.txt
+    #   starlette-admin
 certifi==2026.11.20
     # via
     #   -r requirements.txt
@@ -129,7 +133,7 @@ starlette==1.10.0
     #   -r requirements.txt
     #   fastapi
     #   starlette-admin
-starlette-admin==1.0.5
+starlette-admin[i18n]==1.0.5
     # via -r requirements.txt
 typing-extensions==4.16.0
     # via

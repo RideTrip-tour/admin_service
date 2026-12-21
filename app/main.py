@@ -107,9 +107,7 @@ admin = BaseAdmin(
     base_url="/admin",
     secret_key=settings.jwt_secret,
     debug=settings.debug,
-    i18n_config=I18nConfig(
-        default_locale="ru"
-    )
+    i18n_config=I18nConfig(default_locale="ru"),
 )
 admin.add_view(LocationView)
 admin.add_view(StyleView)
