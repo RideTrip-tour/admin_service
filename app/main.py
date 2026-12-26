@@ -63,7 +63,6 @@ async def reference_choices_middleware(request, call_next):
             styles, levels = await asyncio.gather(
                 references.get_style_choices(),
                 references.get_level_choices(),
-                return_exceptions=True,
             )
             request.state.reference_choices["styles"] = styles
             request.state.reference_choices["levels"] = levels

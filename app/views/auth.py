@@ -58,31 +58,29 @@ class AuthView(BaseModelView):
         return request.state.auth_client
 
     @staticmethod
-    def _query_params(query: str | None = None) -> dict[str, Any]:
-        if not query:
+    def _query_params(q: str | None = None) -> dict[str, Any]:
+        if not q:
             return {}
-        query = query.strip()
-        if query.isnumeric():
-            return {"id": int(query)}
-        return {"email": query}
+        q = q.strip()
+        if q.isnumeric():
+            return {"id": int(q)}
+        return {"email": q}
 
     async def find_all(
         self,
         request: Request,
         skip: int = 0,
         limit: int = 20,
-        query: str | None = None,
+        q: str | None = None,
         sorts=None,
         filters=None,
     ) -> Sequence[dict[str, Any]]:
-        users = await self._client(request).get_users(self._query_params(query))
+        users = await self._client(request).get_users(self._query_params(q))
         start = max(skip, 0)
         return users[start : start + min(max(limit, 1), 100)]
 
-    async def count(
-        self, request: Request, query: str | None = None, filters=None
-    ) -> int:
-        return len(await self._client(request).get_users(self._query_params(query)))
+    async def count(self, request: Request, q: str | None = None, filters=None) -> int:
+        return len(await self._client(request).get_users(self._query_params(q)))
 
     async def find_by_pk(self, request: Request, pk: Any) -> dict[str, Any]:
         return await self._client(request).get_user(int(pk))

@@ -120,9 +120,9 @@ class ProfileView(BaseModelView):
         return {key: data[key] for key in PROFILE_FIELDS if key in data}
 
     async def _search_profile(
-        self, request: Request, query: str | None
+        self, request: Request, q: str | None
     ) -> dict[str, Any] | None:
-        value = (query or "").strip()
+        value = (q or "").strip()
         if not value.isnumeric():
             return None
         return await self._client(request).find_profile(int(value))
@@ -132,19 +132,17 @@ class ProfileView(BaseModelView):
         request: Request,
         skip: int = 0,
         limit: int = 20,
-        query: str | None = None,
+        q: str | None = None,
         sorts=None,
         filters=None,
     ) -> Sequence[dict[str, Any]]:
         if skip > 0 or limit < 1:
             return []
-        profile = await self._search_profile(request, query)
+        profile = await self._search_profile(request, q)
         return [profile] if profile else []
 
-    async def count(
-        self, request: Request, query: str | None = None, filters=None
-    ) -> int:
-        profile = await self._search_profile(request, query)
+    async def count(self, request: Request, q: str | None = None, filters=None) -> int:
+        profile = await self._search_profile(request, q)
         return int(profile is not None)
 
     async def find_by_pk(self, request: Request, pk: Any) -> dict[str, Any]:

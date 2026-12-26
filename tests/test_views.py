@@ -54,7 +54,7 @@ async def test_auth_view_search_pagination_and_crud():
     assert AuthView._query_params(None) == {}
     assert AuthView._query_params("  12  ") == {"id": 12}
     assert AuthView._query_params("  a@example.test  ") == {"email": "a@example.test"}
-    assert await view.find_all(request, skip=-3, limit=200, query="8") == users[:5]
+    assert await view.find_all(request, skip=-3, limit=200, q="8") == users[:5]
     assert client.get_users.await_args.args == ({"id": 8},)
     assert await view.find_all(request, skip=2, limit=2) == users[2:4]
     assert await view.count(request, "name") == 5
@@ -129,11 +129,11 @@ async def test_profile_view_numeric_search_create_edit_and_delete():
     assert client.find_profile.await_args.args == (4,)
     assert await view._search_profile(request, "abc") is None
     assert await view._search_profile(request, None) is None
-    assert await view.find_all(request, query="4") == [profile]
-    assert await view.find_all(request, skip=1, query="4") == []
-    assert await view.find_all(request, limit=0, query="4") == []
-    assert await view.count(request, query="n/a") == 0
-    assert await view.count(request, query="4") == 1
+    assert await view.find_all(request, q="4") == [profile]
+    assert await view.find_all(request, skip=1, q="4") == []
+    assert await view.find_all(request, limit=0, q="4") == []
+    assert await view.count(request, q="n/a") == 0
+    assert await view.count(request, q="4") == 1
     assert await view.find_by_pk(request, "6") == profile
     assert await view.find_by_pks(request, [6, "7"]) == [profile, profile]
     assert await view.get_pk_value(request, profile) == 6

@@ -70,9 +70,9 @@ async def test_reference_middleware_logs_http_errors_and_continues(caplog):
         return response
 
     assert await main.reference_choices_middleware(request, call_next) is response
-    assert isinstance(request.state.reference_choices["styles"], httpx.ConnectError)
+    assert request.state.reference_choices["styles"] == []
     assert request.state.reference_choices["levels"] == []
-    assert "Could not load reference" not in caplog.text
+    assert "Could not load reference" in caplog.text
 
     profile_request = request_for("/admin/profiles", references)
     await main.reference_choices_middleware(profile_request, call_next)
